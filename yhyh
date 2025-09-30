@@ -1,0 +1,126 @@
+// Получаем URI (уникальный идентификатор ресурса), который запросил пользователь
+
+URI requestedUri = exchange.getRequestURI();
+
+// Из этого URI мы можем извлечь только путь, без домена и порта
+
+String path = requestedUri.getPath();
+
+// Давай просто выведем его в консоль, чтобы посмотреть
+
+System.out.println("Пользователь запросил путь: " + path);
+
+Теперь наш сервер сможет "видеть", какую страницу хочет пользователь.
+if (path.equals("/about")) {
+
+    // Отдаём страницу "О нас"
+
+} else if (path.equals("/contacts")) {
+
+    // Отдаём страницу "Контакты"
+
+} else {
+
+    // Если это какой-то другой адрес, говорим, что страница не найдена
+
+}
+import com.sun.net.httpserver.HttpServer;
+
+import com.sun.net.httpserver.HttpHandler;
+
+import com.sun.net.httpserver.HttpExchange;
+
+import java.io.IOException;
+
+import java.io.OutputStream;
+
+import java.net.InetSocketAddress;
+
+public class SimpleServer {
+
+    public static void main(String[] args) throws IOException {
+
+        int port = 8080;
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+
+        
+
+        // Мы регистрируем один обработчик, но он будет умным и сможет обрабатывать разные пути
+
+        server.createContext("/", new MyHandler());
+server.setExecutor(null);
+
+        server.start();
+
+        System.out.println("Сервер запущен на порту " + port);
+
+    }
+
+    static class MyHandler implements HttpHandler {
+
+        @Override
+
+        public void handle(HttpExchange exchange) throws IOException {
+
+            
+
+            // Шаг 1: Получаем путь, который запросил пользователь
+
+            String path = exchange.getRequestURI().getPath();
+
+            System.out.println("Получен запрос для пути: " + path);
+
+            String responseText;
+
+            int responseCode = 200; // По умолчанию считаем, что всё хорошо (OK)
+
+            // Шаг 2: Принимаем решение на основе пути с помощью if-else
+
+            if (path.equals("/") || path.equals("/main")) {
+
+                // Это главная страница
+
+                responseText = "<h1>Главная страница</h1><p>Добро пожаловать на наш первый интерактивный сервер!</p>";
+
+            
+
+            } else if (path.equals("/about")) {
+
+                // Это страница "О нас"
+                responseText = "<h1>О нас</h1><p>Мы учимся создавать веб-серверы на Java.</p>";
+
+            } else {
+
+                // Если запросили что-то другое, отдаем ошибку 404
+
+                responseText = "<h1>404 Not Found</h1><p>Извините, страница не найдена.</p>";
+
+                responseCode = 404; // 404 — стандартный код ошибки "Не найдено"
+
+            }
+
+            // Устанавливаем заголовок, чтобы браузер понял, что это HTML
+
+            exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+
+            
+
+            // Отправляем заголовки (код ответа и длину тела)
+
+            exchange.sendResponseHeaders(responseCode, responseText.getBytes("UTF-8").length);
+
+            // Отправляем само тело ответа
+
+            try (OutputStream os = exchange.getResponseBody()) {
+
+                os.write(responseText.getBytes("UTF-8"));
+
+            }
+
+        }
+
+    }
+
+}
+        
